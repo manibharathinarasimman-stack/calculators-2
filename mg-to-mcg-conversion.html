@@ -1,0 +1,628 @@
+<!-- Calculator 2: Mg to Mcg Conversion -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mg to Mcg Conversion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* prevents iframe-level scrollbars */
+      font-family: 'Nunito', sans-serif;
+      background: #ffffff;
+    }
+    body { display: block; }
+
+    .calculator-root {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .calculator-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 350px;
+      max-height: 350px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background: #ffffff;
+      overflow: hidden; /* NO card-level scrollbar */
+      color: #333333;
+      font-size: 12px;
+    }
+    .calculator-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      z-index: 2;
+    }
+    .calculator-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #72337F;
+    }
+    .calculator-logo {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+    }
+    .calculator-scroll {
+      position: absolute;
+      top: 56px;   /* header height */
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 10px 10px;
+      overflow-y: auto;
+      overflow-x: hidden; /* no horizontal scrollbar */
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .input-block {
+      flex: 1;
+      min-width: 0;
+    }
+    .input-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+      font-size: 11px;
+      color: #333333;
+    }
+    .input-with-unit {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .input-with-unit input[type="text"] {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      font-size: 12px;
+      font-family: 'Nunito', sans-serif;
+    }
+    .unit-label {
+      font-size: 11px;
+      color: #555555;
+      white-space: nowrap;
+    }
+    .microcopy {
+      font-size: 10px;
+      color: #777777;
+      margin-top: 2px;
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .buttons-row button {
+      flex: 1;
+      padding: 5px 4px;
+      font-size: 11px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn-primary {
+      background: #72337F;
+      color: #ffffff;
+    }
+    .btn-sample {
+      background: #FFC412;
+      color: #000000;
+    }
+    .btn-reset {
+      background: #dddddd;
+      color: #72337F;
+      border: 1px solid #72337F;
+    }
+
+    .answer-box {
+      background: #f7f7f7;
+      border-radius: 6px;
+      padding: 6px;
+      margin-bottom: 4px;
+    }
+    .answer-title {
+      font-weight: 700;
+      font-size: 11px;
+      margin: 0 0 4px;
+      color: #333333;
+    }
+    .answer-main {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .answer-main input[type="text"] {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      font-size: 12px;
+      font-family: 'Nunito', sans-serif;
+      background: #ffffff;
+    }
+    .answer-unit {
+      font-size: 11px;
+      color: #555555;
+      white-space: nowrap;
+    }
+    .answer-sentence {
+      font-size: 10px;
+      color: #555555;
+    }
+
+    .steps-heading {
+      font-weight: 700;
+      font-size: 12px;
+      margin: 4px 0 2px;
+      color: #72337F;
+    }
+    .steps-list {
+      margin: 0 0 36px;
+      padding-left: 16px;
+      font-size: 10px;
+      color: #444444;
+    }
+    .steps-list li {
+      margin-bottom: 2px;
+    }
+
+    .validation-message {
+      font-size: 10px;
+      color: #b00020;
+      margin-bottom: 2px;
+      min-height: 12px;
+    }
+
+    .numeric-keypad {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 34px;
+      padding: 4px 6px;
+      background: #ffffff;
+      border-top: 1px solid #eeeeee;
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 3;
+    }
+    .numeric-key {
+      padding: 4px 0;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      background: #f5f5f5;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+    }
+    .numeric-key.special {
+      font-weight: 600;
+    }
+
+    .fullscreen-toggle {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      padding: 2px 6px;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .fullscreen-overlay .calculator-card {
+      width: min(520px, 100vw - 16px);
+      height: 90vh;
+      max-height: 90vh;
+      max-width: 520px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator-root">
+    <div class="calculator-card" id="mg-mcg-card">
+      <div class="calculator-header">
+        <h1 class="calculator-title">Mg to Mcg Conversion</h1>
+        <img class="calculator-logo" src="https://ik.imagekit.io/brightchamps/website/brightchamps_logo_colour.png" alt="BrightCHAMPS logo">
+      </div>
+
+      <div class="calculator-scroll">
+        <div class="input-row">
+          <div class="input-block">
+            <label class="input-label" for="mg-mcg-mg">Amount</label>
+            <div class="input-with-unit">
+              <input type="text" id="mg-mcg-mg" class="numeric-input" inputmode="decimal" autocomplete="off">
+              <span class="unit-label">mg</span>
+            </div>
+            <div class="microcopy">Enter amount in milligrams. 1 mg = 1000 mcg.</div>
+          </div>
+        </div>
+
+        <div class="buttons-row">
+          <button type="button" id="mg-mcg-convert-btn" class="btn-primary">Convert</button>
+          <button type="button" id="mg-mcg-sample-btn" class="btn-sample">Sample</button>
+          <button type="button" id="mg-mcg-reset-btn" class="btn-reset">Reset</button>
+        </div>
+
+        <div class="answer-box">
+          <p class="answer-title">Result</p>
+          <div class="answer-main">
+            <input type="text" id="mg-mcg-result-value" readonly inputmode="decimal">
+            <span class="answer-unit" id="mg-mcg-result-unit">mcg</span>
+          </div>
+          <div class="answer-sentence" id="mg-mcg-answer-sentence" aria-live="polite">
+            Answer will appear here after you enter values and tap Convert.
+          </div>
+        </div>
+
+        <div class="validation-message" id="mg-mcg-validation"></div>
+
+        <h2 class="steps-heading">Step-by-step</h2>
+        <ol class="steps-list">
+          <li id="mg-mcg-step1">
+            Formula: <strong>micrograms = milligrams × 1000</strong>.
+          </li>
+          <li id="mg-mcg-step2">
+            Substitution: plug in your mg value.
+          </li>
+          <li id="mg-mcg-step3">
+            Simplification: multiply mg by 1000 to get mcg.
+          </li>
+          <li id="mg-mcg-step4">
+            Final answer: the amount in micrograms will appear after conversion.
+          </li>
+        </ol>
+      </div>
+
+      <div class="numeric-keypad" id="mg-mcg-keypad" aria-hidden="true"></div>
+      <button type="button" id="mg-mcg-fullscreen-toggle" class="fullscreen-toggle" aria-label="Enter fullscreen view">⛶</button>
+    </div>
+  </div>
+
+  <div class="fullscreen-overlay" id="mg-mcg-fullscreen-overlay" aria-hidden="true"></div>
+
+  <script>
+    const CONFIG = {
+      precision: 2,
+      MG_TO_MCG: 1000
+    };
+
+    let mgMcgAudioCtx = null;
+
+    function mgMcgGetAudioCtx() {
+      if (!mgMcgAudioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          mgMcgAudioCtx = new AudioContext();
+        }
+      }
+      return mgMcgAudioCtx;
+    }
+
+    function mgMcgPlayBell(type) {
+      const ctx = mgMcgGetAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      let freq = 660;
+      if (type === 'bright') freq = 880;
+      if (type === 'warn') freq = 440;
+
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.15, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
+    function mgMcgFormatNumber(value) {
+      const formatter = new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: CONFIG.precision
+      });
+      return formatter.format(value);
+    }
+
+    function mgMcgComputeMcg(mg) {
+      return mg * CONFIG.MG_TO_MCG;
+    }
+
+    (function mgMcgRunQATests() {
+      const epsilon = 1e-9;
+      const tests = [
+        { mg: 1, expected: 1000 },
+        { mg: 0.5, expected: 500 },
+        { mg: 2, expected: 2000 }
+      ];
+      let passed = 0;
+      tests.forEach(t => {
+        const actual = mgMcgComputeMcg(t.mg);
+        if (Math.abs(actual - t.expected) < epsilon) passed++;
+      });
+      console.log('mg → mcg QA Passed ' + passed + '/' + tests.length);
+    })();
+
+    (function mgMcgInit() {
+      const mgInput = document.getElementById('mg-mcg-mg');
+      const convertBtn = document.getElementById('mg-mcg-convert-btn');
+      const sampleBtn = document.getElementById('mg-mcg-sample-btn');
+      const resetBtn = document.getElementById('mg-mcg-reset-btn');
+      const resultValueInput = document.getElementById('mg-mcg-result-value');
+      const resultUnitSpan = document.getElementById('mg-mcg-result-unit');
+      const answerSentence = document.getElementById('mg-mcg-answer-sentence');
+      const validationMsg = document.getElementById('mg-mcg-validation');
+      const step1 = document.getElementById('mg-mcg-step1');
+      const step2 = document.getElementById('mg-mcg-step2');
+      const step3 = document.getElementById('mg-mcg-step3');
+      const step4 = document.getElementById('mg-mcg-step4');
+      const keypad = document.getElementById('mg-mcg-keypad');
+      const fullscreenToggle = document.getElementById('mg-mcg-fullscreen-toggle');
+      const fullscreenOverlay = document.getElementById('mg-mcg-fullscreen-overlay');
+      const card = document.getElementById('mg-mcg-card');
+      const root = document.querySelector('.calculator-root');
+
+      let activeInput = null;
+      let isFullscreen = false;
+
+      function resetSteps() {
+        step1.innerHTML =
+          'Formula: <strong>micrograms = milligrams × 1000</strong>.';
+        step2.textContent = 'Substitution: plug in your mg value.';
+        step3.textContent =
+          'Simplification: micrograms = milligrams × 1000.';
+        step4.textContent =
+          'Final answer: the amount in micrograms will appear after conversion.';
+      }
+
+      function showValidation(message) {
+        validationMsg.textContent = message || '';
+      }
+
+      function calculate() {
+        const mgStr = mgInput.value.trim();
+        const mgVal = parseFloat(mgStr);
+
+        if (!isFinite(mgVal) || mgVal < 0) {
+          showValidation('Please enter a valid non-negative amount in milligrams.');
+          answerSentence.textContent =
+            'Answer will appear here after you enter values and tap Convert.';
+          resultValueInput.value = '';
+          mgMcgPlayBell('warn');
+          resetSteps();
+          return;
+        }
+
+        const mcg = mgMcgComputeMcg(mgVal);
+        const mgFormatted = mgMcgFormatNumber(mgVal);
+        const mcgFormatted = mgMcgFormatNumber(mcg);
+
+        showValidation('');
+        resultValueInput.value = mcgFormatted;
+        resultUnitSpan.textContent = 'mcg';
+        answerSentence.innerHTML =
+          'Answer: <strong>' + mgFormatted + ' mg</strong> is equal to <strong>' +
+          mcgFormatted + ' mcg</strong>.';
+
+        step1.innerHTML =
+          'Formula: <strong>micrograms = milligrams × 1000</strong>.';
+        step2.textContent =
+          'Substitution: micrograms = ' + mgFormatted + ' × 1000.';
+        step3.textContent =
+          'Simplification: micrograms = ' + mgFormatted +
+          ' × 1000 = ' + mcgFormatted + ' mcg.';
+        step4.textContent =
+          'Final answer: the amount is ' + mcgFormatted + ' microgram(s).';
+
+        mgMcgPlayBell('bright');
+      }
+
+      function applySample() {
+        mgInput.value = '1';
+        calculate();
+      }
+
+      function resetAll() {
+        mgInput.value = '';
+        resultValueInput.value = '';
+        resultUnitSpan.textContent = 'mcg';
+        answerSentence.textContent =
+          'Answer will appear here after you enter values and tap Convert.';
+        showValidation('');
+        resetSteps();
+        hideKeypad();
+        mgMcgPlayBell('normal');
+      }
+
+      function createKeypad() {
+        const keys = [
+          '7', '8', '9', 'AC', '⌫',
+          '4', '5', '6', '00', '000',
+          '1', '2', '3', '.', 'Enter',
+          '0'
+        ];
+        keys.forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = key;
+          btn.className = 'numeric-key';
+          if (key === 'AC' || key === '⌫' || key === 'Enter') {
+            btn.classList.add('special');
+          }
+          btn.addEventListener('click', () => handleKeypadKey(key));
+          keypad.appendChild(btn);
+        });
+      }
+
+      function showKeypad(input) {
+        activeInput = input;
+        keypad.style.display = 'grid';
+        keypad.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideKeypad() {
+        keypad.style.display = 'none';
+        keypad.setAttribute('aria-hidden', 'true');
+        activeInput = null;
+      }
+
+      function handleKeypadKey(key) {
+        if (!activeInput) return;
+        if (key === 'AC') {
+          activeInput.value = '';
+          mgMcgPlayBell('normal');
+          return;
+        }
+        if (key === '⌫') {
+          activeInput.value = activeInput.value.slice(0, -1);
+          mgMcgPlayBell('normal');
+          return;
+        }
+        if (key === 'Enter') {
+          calculate();
+          hideKeypad();
+          return;
+        }
+        activeInput.value += key;
+        mgMcgPlayBell('normal');
+      }
+
+      function attachNumericInputBehaviour(input) {
+        input.addEventListener('focus', () => showKeypad(input));
+        input.addEventListener('click', () => showKeypad(input));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            calculate();
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const step = e.shiftKey ? 10 : 1;
+            let current = parseFloat(input.value);
+            if (!isFinite(current)) current = 0;
+            if (e.key === 'ArrowUp') current += step;
+            if (e.key === 'ArrowDown') current -= step;
+            input.value = String(current);
+          } else if ((e.key >= '0' && e.key <= '9') || e.key === '.' ||
+                     e.key === 'Backspace' || e.key === 'Delete') {
+            mgMcgPlayBell('normal');
+          }
+        });
+      }
+
+      function enterFullscreen() {
+        fullscreenOverlay.style.display = 'flex';
+        fullscreenOverlay.setAttribute('aria-hidden', 'false');
+        fullscreenOverlay.appendChild(card);
+        if (fullscreenOverlay.requestFullscreen) {
+          fullscreenOverlay.requestFullscreen().catch(() => {});
+        }
+        fullscreenToggle.textContent = '↩︎';
+        fullscreenToggle.setAttribute('aria-label', 'Exit fullscreen view');
+        isFullscreen = true;
+        const scrollArea = card.querySelector('.calculator-scroll');
+        if (scrollArea) scrollArea.scrollTop = 0;
+      }
+
+      function exitFullscreenOverlay() {
+        if (root && !root.contains(card)) {
+          root.appendChild(card);
+        }
+        fullscreenOverlay.style.display = 'none';
+        fullscreenOverlay.setAttribute('aria-hidden', 'true');
+        fullscreenToggle.textContent = '⛶';
+        fullscreenToggle.setAttribute('aria-label', 'Enter fullscreen view');
+        isFullscreen = false;
+      }
+
+      function exitFullscreen() {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (isFullscreen) {
+          exitFullscreenOverlay();
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && isFullscreen) {
+          exitFullscreenOverlay();
+        }
+      });
+
+      convertBtn.addEventListener('click', () => {
+        mgMcgPlayBell('normal');
+        calculate();
+      });
+      sampleBtn.addEventListener('click', () => {
+        mgMcgPlayBell('normal');
+        applySample();
+      });
+      resetBtn.addEventListener('click', () => resetAll());
+
+      document.addEventListener('click', (e) => {
+        if (!keypad.contains(e.target) && e.target !== activeInput) {
+          hideKeypad();
+        }
+      });
+
+      fullscreenToggle.addEventListener('click', () => {
+        mgMcgPlayBell('normal');
+        if (!isFullscreen) {
+          enterFullscreen();
+        } else {
+          exitFullscreen();
+        }
+      });
+
+      createKeypad();
+      attachNumericInputBehaviour(mgInput);
+      resetSteps();
+    })();
+  </script>
+</body>
+</html>
